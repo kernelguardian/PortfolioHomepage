@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { addMessage } from '@/lib/swiggyStore'
+import { addMessage } from '@/lib/otpStore'
 
 export async function POST(request) {
   try {

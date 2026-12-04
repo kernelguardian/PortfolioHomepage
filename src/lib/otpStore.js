@@ -1,6 +1,6 @@
 import { createClient } from '@vercel/edge-config'
 
-const EDGE_CONFIG_KEY = 'swiggy_messages'
+const EDGE_CONFIG_KEY = 'otp_messages'
 const EDGE_CONFIG_ID = 'ecfg_zwz4hjqj3njpihol6fsquctuzcyh'
 
 const edgeConfig = createClient(process.env.EDGE_CONFIG)

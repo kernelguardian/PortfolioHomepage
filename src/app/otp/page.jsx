@@ -122,7 +122,7 @@ function MessageDetail({ message, onBack }) {
   )
 }
 
-export default function SwiggyView() {
+export default function OtpView() {
   const [password, setPassword] = useState('')
   const [authenticated, setAuthenticated] = useState(false)
   const [messages, setMessages] = useState([])
@@ -132,7 +132,7 @@ export default function SwiggyView() {
 
   const fetchMessages = useCallback(async () => {
     try {
-      const res = await fetch('/api/swiggy/messages')
+      const res = await fetch('/api/otp/messages')
       if (!res.ok) {
         if (res.status === 401) {
           setAuthenticated(false)
@@ -163,7 +163,7 @@ export default function SwiggyView() {
 
   // Check if already authenticated via cookie on mount
   useEffect(() => {
-    fetch('/api/swiggy/messages')
+    fetch('/api/otp/messages')
       .then((res) => {
         if (res.ok) {
           setAuthenticated(true)
@@ -181,7 +181,7 @@ export default function SwiggyView() {
     setLoading(true)
     setError('')
     try {
-      const res = await fetch('/api/swiggy/auth', {
+      const res = await fetch('/api/otp/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
@@ -260,19 +260,19 @@ export default function SwiggyView() {
               {
                 id: 'dummy-1',
                 payload:
-                  'SWIGGY-S Your order #1234 has been picked up by the delivery partner and is on the way. Expected delivery in 15 minutes. Track your order on the Swiggy app for live updates.',
+                  'BANKOTP-S 482913 is your one-time password to log in. Valid for 5 minutes. Do not share it with anyone.',
                 timestamp: Date.now() - 120000,
               },
               {
                 id: 'dummy-2',
                 payload:
-                  'HDFCBK-S INR 549.00 debited from A/c **1234 on 15-Mar-26. Info: SWIGGY. Avl Bal: INR 12,345.67. Not you? Call 18002586161.',
+                  'AUTHCD-S Your verification code is 731205. If you did not request this, please ignore this message.',
                 timestamp: Date.now() - 180000,
               },
               {
                 id: 'dummy-3',
                 payload:
-                  'SWIGGY-S Yay! Your food has been delivered. We hope you enjoy your meal! Rate your experience on the app.',
+                  'SECURE-S Use 905617 to confirm your sign-in. This code expires in 10 minutes.',
                 timestamp: Date.now() - 60000,
               },
             ]
