@@ -24,13 +24,27 @@ export async function addMessage(payload) {
     )
   }
 
+  let res = await writeItem('upsert', filtered)
+
+  // Vercel rejects upsert on a key that doesn't exist yet; create it instead
+  if (res.status === 404) {
+    res = await writeItem('create', filtered)
+  }
+
+  if (!res.ok) {
+    const err = await res.text()
+    throw new Error(`Edge Config write failed: ${err}`)
+  }
+}
+
+// Write via Vercel REST API (Edge Config SDK is read-only)
+function writeItem(operation, value) {
   // Team-owned Edge Configs need the team id on the REST call
   const teamQuery = process.env.VERCEL_TEAM_ID
     ? `?teamId=${encodeURIComponent(process.env.VERCEL_TEAM_ID)}`
     : ''
 
-  // Write via Vercel REST API (Edge Config SDK is read-only)
-  const res = await fetch(
+  return fetch(
     `https://api.vercel.com/v1/edge-config/${EDGE_CONFIG_ID}/items${teamQuery}`,
     {
       method: 'PATCH',
@@ -39,15 +53,10 @@ export async function addMessage(payload) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        items: [{ operation: 'upsert', key: EDGE_CONFIG_KEY, value: filtered }],
+        items: [{ operation, key: EDGE_CONFIG_KEY, value }],
       }),
     },
   )
-
-  if (!res.ok) {
-    const err = await res.text()
-    throw new Error(`Edge Config write failed: ${err}`)
-  }
 }
 
 export async function getRecentMessages() {
