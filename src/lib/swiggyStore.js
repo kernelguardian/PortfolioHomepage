@@ -14,13 +14,24 @@ export async function addMessage(payload) {
     timestamp: Date.now(),
   })
 
-  // Keep only messages from last 5 minutes
-  const fiveMinutesAgo = Date.now() - 2 * 60 * 1000
-  const filtered = messages.filter((m) => m.timestamp >= fiveMinutesAgo)
+  // Keep only messages from last 2 minutes
+  const twoMinutesAgo = Date.now() - 2 * 60 * 1000
+  const filtered = messages.filter((m) => m.timestamp >= twoMinutesAgo)
+
+  if (!process.env.VERCEL_API_TOKEN) {
+    throw new Error(
+      'VERCEL_API_TOKEN env variable not set for this deployment environment',
+    )
+  }
+
+  // Team-owned Edge Configs need the team id on the REST call
+  const teamQuery = process.env.VERCEL_TEAM_ID
+    ? `?teamId=${encodeURIComponent(process.env.VERCEL_TEAM_ID)}`
+    : ''
 
   // Write via Vercel REST API (Edge Config SDK is read-only)
   const res = await fetch(
-    `https://api.vercel.com/v1/edge-config/${EDGE_CONFIG_ID}/items`,
+    `https://api.vercel.com/v1/edge-config/${EDGE_CONFIG_ID}/items${teamQuery}`,
     {
       method: 'PATCH',
       headers: {
@@ -44,8 +55,8 @@ export async function getRecentMessages() {
     const messages = await edgeConfig.get(EDGE_CONFIG_KEY)
     if (!Array.isArray(messages)) return []
 
-    const fiveMinutesAgo = Date.now() - 2 * 60 * 1000
-    return messages.filter((m) => m.timestamp >= fiveMinutesAgo)
+    const twoMinutesAgo = Date.now() - 2 * 60 * 1000
+    return messages.filter((m) => m.timestamp >= twoMinutesAgo)
   } catch {
     return []
   }
